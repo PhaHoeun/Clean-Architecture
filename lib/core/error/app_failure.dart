@@ -1,0 +1,39 @@
+/// Base failure type returned across domain and presentation layers.
+///
+/// Using a `sealed class` lets UI and controllers exhaustively handle
+/// specific failure categories without leaking Dio or JSON exceptions.
+sealed class AppFailure implements Exception {
+  const AppFailure(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => message;
+}
+
+final class NetworkFailure extends AppFailure {
+  const NetworkFailure([
+    super.message = 'No internet connection. Please check your network.',
+  ]);
+}
+
+final class AuthFailure extends AppFailure {
+  const AuthFailure([
+    super.message = 'Session expired. Please sign in again.',
+  ]) : super(statusCode: 401);
+}
+
+final class ServerFailure extends AppFailure {
+  const ServerFailure(super.message, {super.statusCode});
+}
+
+final class ValidationFailure extends AppFailure {
+  const ValidationFailure(super.message) : super(statusCode: 400);
+}
+
+final class UnknownFailure extends AppFailure {
+  const UnknownFailure([
+    super.message = 'Something went wrong. Please try again.',
+  ]);
+}

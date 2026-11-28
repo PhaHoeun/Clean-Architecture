@@ -1,0 +1,6 @@
+{
+  "APP_ENV": "uat",
+  "APP_NAME": "Clean Shop (UAT)",
+  "BASE_URL": "https://dummyjson.com",
+  "ENABLE_LOGGING": true
+}
