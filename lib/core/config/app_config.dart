@@ -33,16 +33,26 @@ class AppConfig {
   const AppConfig({
     required this.environment,
     required this.appName,
+    required this.appVersion,
     required this.baseUrl,
     required this.enableLogging,
   });
 
   factory AppConfig.fromEnvironment() {
     const envName = String.fromEnvironment('APP_ENV', defaultValue: 'dev');
+    final environment = AppEnvironment.fromName(envName);
     const appName = String.fromEnvironment(
       'APP_NAME',
       defaultValue: 'Clean Shop (Dev)',
     );
+    const rawVersion = String.fromEnvironment('APP_VERSION');
+    final appVersion = rawVersion.isNotEmpty
+        ? rawVersion
+        : switch (environment) {
+            AppEnvironment.dev => 'dev-v1.0.0',
+            AppEnvironment.uat => 'uat-v1.0.0',
+            AppEnvironment.prod => 'v1.0.0',
+          };
     const baseUrl = String.fromEnvironment(
       'BASE_URL',
       defaultValue: 'https://dummyjson.com',
@@ -53,8 +63,9 @@ class AppConfig {
     );
 
     return AppConfig(
-      environment: AppEnvironment.fromName(envName),
+      environment: environment,
       appName: appName,
+      appVersion: appVersion,
       baseUrl: baseUrl,
       enableLogging: enableLogging,
     );
@@ -62,6 +73,7 @@ class AppConfig {
 
   final AppEnvironment environment;
   final String appName;
+  final String appVersion;
   final String baseUrl;
   final bool enableLogging;
 

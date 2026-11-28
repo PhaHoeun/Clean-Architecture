@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../providers/auth_controller.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -9,6 +10,7 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authControllerProvider).value;
+    final config = ref.watch(appConfigProvider);
     final theme = Theme.of(context);
 
     if (user == null) {
@@ -86,6 +88,14 @@ class ProfileScreen extends ConsumerWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: theme.colorScheme.error,
               padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            config.appVersion,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],

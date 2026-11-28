@@ -8,6 +8,7 @@ import '../../features/auth/presentation/screens/profile_screen.dart';
 import '../../features/cart/presentation/screens/cart_screen.dart';
 import '../../features/products/presentation/screens/product_detail_screen.dart';
 import '../../features/products/presentation/screens/products_screen.dart';
+import '../config/app_config.dart';
 import '../constants/app_assets.dart';
 import 'app_routes.dart';
 
@@ -89,45 +90,65 @@ class _SplashScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authControllerProvider);
+    final config = ref.watch(appConfigProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
-      body: Center(
-        child: authState.hasError
-            ? Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.cloud_off_rounded, size: 48),
-                    const SizedBox(height: 12),
-                    Text(
-                      authState.error.toString(),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () => ref
-                          .read(authControllerProvider.notifier)
-                          .retryRestore(),
-                      child: const Text('Retry'),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () =>
-                          ref.read(authControllerProvider.notifier).logout(),
-                      child: const Text('Sign In Again'),
-                    ),
-                  ],
-                ),
-              )
-            : Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(AppAssets.appLogo, width: 72, height: 72),
-                  const SizedBox(height: 20),
-                  const CircularProgressIndicator(),
-                ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: authState.hasError
+                    ? Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.cloud_off_rounded, size: 48),
+                            const SizedBox(height: 12),
+                            Text(
+                              authState.error.toString(),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: () => ref
+                                  .read(authControllerProvider.notifier)
+                                  .retryRestore(),
+                              child: const Text('Retry'),
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton(
+                              onPressed: () => ref
+                                  .read(authControllerProvider.notifier)
+                                  .logout(),
+                              child: const Text('Sign In Again'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Image.asset(AppAssets.appLogo, width: 72, height: 72),
+                          const SizedBox(height: 20),
+                          const CircularProgressIndicator(),
+                        ],
+                      ),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Text(
+                config.appVersion,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

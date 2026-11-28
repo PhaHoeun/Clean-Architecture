@@ -1,6 +1,7 @@
 {
   "APP_ENV": "dev",
   "APP_NAME": "Clean Shop (Dev)",
+  "APP_VERSION": "dev-v1.0.0",
   "BASE_URL": "https://dummyjson.com",
   "ENABLE_LOGGING": true
 }
