@@ -1,4 +1,5 @@
 import 'package:clean_architecture/app.dart';
+import 'package:clean_architecture/core/router/app_router.dart';
 import 'package:clean_architecture/core/storage/local_storage.dart';
 import 'package:clean_architecture/features/auth/domain/entities/auth_user.dart';
 import 'package:clean_architecture/features/auth/domain/repositories/auth_repository.dart';
@@ -46,8 +47,9 @@ void main() {
     images: [],
   );
 
-  testWidgets('unauthenticated user can sign in and browse products',
-      (tester) async {
+  testWidgets('unauthenticated user can sign in, switch tabs, and handle 404', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
 
@@ -56,9 +58,8 @@ void main() {
     final cartRepo = _MockCartRepository();
 
     when(() => authRepo.restoreSession()).thenAnswer((_) async => null);
-    when(
-      () => authRepo.login(username: 'emilys', password: 'emilyspass'),
-    ).thenAnswer((_) async => user);
+    when(() => authRepo.login(username: 'emilys', password: 'emilyspass'))
+        .thenAnswer((_) async => user);
     when(
       () => productRepo.getProducts(
         query: any(named: 'query'),
@@ -67,19 +68,13 @@ void main() {
         skip: any(named: 'skip'),
       ),
     ).thenAnswer(
-      (_) async => const ProductPage(
-        products: [product],
-        total: 1,
-        skip: 0,
-        limit: 20,
-      ),
+      (_) async =>
+          const ProductPage(products: [product], total: 1, skip: 0, limit: 20),
     );
     when(() => productRepo.getCategories()).thenAnswer(
       (_) async => const [ProductCategory(slug: 'beauty', name: 'Beauty')],
     );
-    when(() => cartRepo.getUserCart(1)).thenAnswer(
-      (_) async => Cart.empty(1),
-    );
+    when(() => cartRepo.getUserCart(1)).thenAnswer((_) async => Cart.empty(1));
 
     await tester.pumpWidget(
       ProviderScope(
@@ -94,13 +89,30 @@ void main() {
     );
 
     await tester.pumpAndSettle();
-
     expect(find.text('Welcome back'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Shop'), findsOneWidget);
+    expect(find.text('Clean Shop'), findsOneWidget);
     expect(find.text('Essence Mascara'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    await tester.tap(find.text('Cart'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your cart is empty'), findsOneWidget);
+
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Emily Johnson'), findsOneWidget);
+
+    // Unknown route displays the custom 404 screen and recovers back to Shop.
+    tester.container().read(appRouterProvider).go('/does-not-exist');
+    await tester.pumpAndSettle();
+    expect(find.text('Page not found'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Back to Shop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clean Shop'), findsOneWidget);
   });
 }

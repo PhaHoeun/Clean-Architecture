@@ -9,17 +9,17 @@ import 'package:mocktail/mocktail.dart';
 class MockProductRepository extends Mock implements ProductRepository {}
 
 Product _makeProduct(int id) => Product(
-      id: id,
-      title: 'Product $id',
-      description: 'Description $id',
-      category: 'beauty',
-      price: 10.0 * id,
-      discountPercentage: 10,
-      rating: 4.5,
-      stock: 15,
-      thumbnail: '',
-      images: const [],
-    );
+  id: id,
+  title: 'Product $id',
+  description: 'Description $id',
+  category: 'beauty',
+  price: 10.0 * id,
+  discountPercentage: 10,
+  rating: 4.5,
+  stock: 15,
+  thumbnail: '',
+  images: const [],
+);
 
 void main() {
   late MockProductRepository mockRepo;
@@ -30,9 +30,7 @@ void main() {
 
   ProviderContainer createContainer() {
     final container = ProviderContainer(
-      overrides: [
-        productRepositoryProvider.overrideWithValue(mockRepo),
-      ],
+      overrides: [productRepositoryProvider.overrideWithValue(mockRepo)],
     );
     addTearDown(container.dispose);
     return container;

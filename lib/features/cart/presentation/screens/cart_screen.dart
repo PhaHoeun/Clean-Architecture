@@ -22,9 +22,8 @@ class CartScreen extends ConsumerWidget {
       await action();
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -53,8 +52,9 @@ class CartScreen extends ConsumerWidget {
     if (confirmed != true || !context.mounted) return;
 
     try {
-      final receipt =
-          await ref.read(cartControllerProvider.notifier).checkout();
+      final receipt = await ref
+          .read(cartControllerProvider.notifier)
+          .checkout();
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -65,9 +65,8 @@ class CartScreen extends ConsumerWidget {
       );
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -101,11 +100,7 @@ class CartScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(
-                      AppAssets.emptyCart,
-                      width: 96,
-                      height: 96,
-                    ),
+                    Image.asset(AppAssets.emptyCart, width: 96, height: 96),
                     const SizedBox(height: 16),
                     Text(
                       'Your cart is empty',
@@ -129,7 +124,10 @@ class CartScreen extends ConsumerWidget {
             );
           }
 
-          final savings = (cart.total - cart.discountedTotal).clamp(0, cart.total);
+          final savings = (cart.total - cart.discountedTotal).clamp(
+            0,
+            cart.total,
+          );
 
           return Column(
             children: [
@@ -201,7 +199,9 @@ class CartScreen extends ConsumerWidget {
                             ),
                             Text(
                               '-${AppFormatters.currency(savings)}',
-                              style: TextStyle(color: context.appColors.success),
+                              style: TextStyle(
+                                color: context.appColors.success,
+                              ),
                             ),
                           ],
                         ),

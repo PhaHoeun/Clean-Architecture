@@ -20,10 +20,7 @@ void main() {
   test('throws ValidationFailure when cart is empty', () async {
     final emptyCart = Cart.empty(1);
 
-    expect(
-      () => useCase.execute(emptyCart),
-      throwsA(isA<ValidationFailure>()),
-    );
+    expect(() => useCase.execute(emptyCart), throwsA(isA<ValidationFailure>()));
     verifyNever(() => mockRepo.clearCart(userId: any(named: 'userId')));
   });
 

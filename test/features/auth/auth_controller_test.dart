@@ -27,9 +27,7 @@ void main() {
 
   ProviderContainer createContainer() {
     final container = ProviderContainer(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(mockRepo),
-      ],
+      overrides: [authRepositoryProvider.overrideWithValue(mockRepo)],
     );
     addTearDown(container.dispose);
     return container;
@@ -47,9 +45,8 @@ void main() {
 
   test('login updates state with authenticated user', () async {
     when(() => mockRepo.restoreSession()).thenAnswer((_) async => null);
-    when(
-      () => mockRepo.login(username: 'emilys', password: 'emilyspass'),
-    ).thenAnswer((_) async => testUser);
+    when(() => mockRepo.login(username: 'emilys', password: 'emilyspass'))
+        .thenAnswer((_) async => testUser);
 
     final container = createContainer();
     await container.read(authControllerProvider.future);
@@ -63,9 +60,8 @@ void main() {
 
   test('login exposes AuthFailure on invalid credentials', () async {
     when(() => mockRepo.restoreSession()).thenAnswer((_) async => null);
-    when(
-      () => mockRepo.login(username: 'bad', password: 'wrong'),
-    ).thenThrow(const AuthFailure('Invalid credentials'));
+    when(() => mockRepo.login(username: 'bad', password: 'wrong'))
+        .thenThrow(const AuthFailure('Invalid credentials'));
 
     final container = createContainer();
     await container.read(authControllerProvider.future);

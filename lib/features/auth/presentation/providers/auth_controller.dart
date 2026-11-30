@@ -20,8 +20,9 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   );
 });
 
-final authControllerProvider =
-    AsyncNotifierProvider<AuthController, AuthUser?>(AuthController.new);
+final authControllerProvider = AsyncNotifierProvider<AuthController, AuthUser?>(
+  AuthController.new,
+);
 
 class AuthController extends AsyncNotifier<AuthUser?> {
   StreamSubscription<void>? _sessionExpiredSub;
@@ -44,10 +45,9 @@ class AuthController extends AsyncNotifier<AuthUser?> {
   }) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(
-      () => ref.read(authRepositoryProvider).login(
-            username: username,
-            password: password,
-          ),
+      () => ref
+          .read(authRepositoryProvider)
+          .login(username: username, password: password),
     );
   }
 

@@ -6,10 +6,8 @@ part 'product_page.freezed.dart';
 
 @freezed
 abstract class ProductCategory with _$ProductCategory {
-  const factory ProductCategory({
-    required String slug,
-    required String name,
-  }) = _ProductCategory;
+  const factory ProductCategory({required String slug, required String name}) =
+      _ProductCategory;
 }
 
 @freezed

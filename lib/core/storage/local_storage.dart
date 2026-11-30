@@ -22,7 +22,8 @@ class LocalStorage {
 
   static const _cartCachePrefix = 'cart_cache_user_';
 
-  String? getCartJson(int userId) => _prefs.getString('$_cartCachePrefix$userId');
+  String? getCartJson(int userId) =>
+      _prefs.getString('$_cartCachePrefix$userId');
 
   Future<void> saveCartJson(int userId, String json) {
     return _prefs.setString('$_cartCachePrefix$userId', json);

@@ -7,7 +7,9 @@ import '../config/app_config.dart';
 import '../storage/secure_storage.dart';
 
 /// Broadcasts an event whenever token refresh fails and the user must sign in again.
-final sessionExpiredControllerProvider = Provider<StreamController<void>>((ref) {
+final sessionExpiredControllerProvider = Provider<StreamController<void>>((
+  ref,
+) {
   final controller = StreamController<void>.broadcast();
   ref.onDispose(controller.close);
   return controller;
@@ -135,10 +137,7 @@ class _AuthInterceptor extends Interceptor {
     try {
       final response = await _refreshDio.post<Map<String, dynamic>>(
         '/auth/refresh',
-        data: {
-          'refreshToken': refreshToken,
-          'expiresInMins': 30,
-        },
+        data: {'refreshToken': refreshToken, 'expiresInMins': 30},
       );
 
       final data = response.data;

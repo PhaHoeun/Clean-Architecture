@@ -8,8 +8,9 @@ class CartRemoteDataSource {
   final Dio _dio;
 
   Future<CartDto?> getUserCart(int userId) async {
-    final response =
-        await _dio.get<Map<String, dynamic>>('/carts/user/$userId');
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/carts/user/$userId',
+    );
     final carts = response.data?['carts'] as List<dynamic>? ?? const [];
     if (carts.isEmpty) return null;
     final first = carts.first;
@@ -25,10 +26,7 @@ class CartRemoteDataSource {
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/carts/add',
-      data: {
-        'userId': userId,
-        'products': products,
-      },
+      data: {'userId': userId, 'products': products},
     );
     return CartDto.fromJson(response.data!);
   }
@@ -39,10 +37,7 @@ class CartRemoteDataSource {
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/carts/$cartId',
-      data: {
-        'merge': false,
-        'products': products,
-      },
+      data: {'merge': false, 'products': products},
     );
     return CartDto.fromJson(response.data!);
   }

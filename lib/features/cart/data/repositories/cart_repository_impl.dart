@@ -43,13 +43,15 @@ class CartRepositoryImpl implements CartRepository {
   }) async {
     final current = await getUserCart(userId);
     final items = [...current.items];
-    final existingIndex =
-        items.indexWhere((existing) => existing.productId == product.id);
+    final existingIndex = items.indexWhere(
+      (existing) => existing.productId == product.id,
+    );
 
     if (existingIndex >= 0) {
       final existing = items[existingIndex];
-      items[existingIndex] =
-          existing.withQuantity(existing.quantity + quantity);
+      items[existingIndex] = existing.withQuantity(
+        existing.quantity + quantity,
+      );
     } else {
       final total = product.price * quantity;
       final discountedTotal = product.discountedPrice * quantity;
@@ -83,20 +85,14 @@ class CartRepositoryImpl implements CartRepository {
     final current = await getUserCart(userId);
     final items = [
       for (final item in current.items)
-        if (item.productId == productId)
-          item.withQuantity(quantity)
-        else
-          item,
+        if (item.productId == productId) item.withQuantity(quantity) else item,
     ];
 
     return _syncCart(userId: userId, currentId: current.id, items: items);
   }
 
   @override
-  Future<Cart> removeItem({
-    required int userId,
-    required int productId,
-  }) async {
+  Future<Cart> removeItem({required int userId, required int productId}) async {
     final current = await getUserCart(userId);
     final items = current.items
         .where((item) => item.productId != productId)

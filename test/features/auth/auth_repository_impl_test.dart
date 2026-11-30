@@ -36,9 +36,8 @@ void main() {
   });
 
   test('login saves tokens in SecureStorage', () async {
-    when(
-      () => mockRemote.login(username: 'emilys', password: 'emilyspass'),
-    ).thenAnswer((_) async => dtoWithTokens);
+    when(() => mockRemote.login(username: 'emilys', password: 'emilyspass'))
+        .thenAnswer((_) async => dtoWithTokens);
     when(
       () => mockSecureStorage.saveTokens(
         accessToken: 'access_123',
@@ -46,8 +45,10 @@ void main() {
       ),
     ).thenAnswer((_) async {});
 
-    final user =
-        await repository.login(username: 'emilys', password: 'emilyspass');
+    final user = await repository.login(
+      username: 'emilys',
+      password: 'emilyspass',
+    );
 
     expect(user.username, 'emilys');
     verify(
@@ -58,16 +59,18 @@ void main() {
     ).called(1);
   });
 
-  test('restoreSession returns null without calling API when no token exists',
-      () async {
-    when(() => mockSecureStorage.getAccessToken())
-        .thenAnswer((_) async => null);
+  test(
+    'restoreSession returns null without calling API when no token exists',
+    () async {
+      when(() => mockSecureStorage.getAccessToken())
+          .thenAnswer((_) async => null);
 
-    final user = await repository.restoreSession();
+      final user = await repository.restoreSession();
 
-    expect(user, isNull);
-    verifyNever(() => mockRemote.getCurrentUser());
-  });
+      expect(user, isNull);
+      verifyNever(() => mockRemote.getCurrentUser());
+    },
+  );
 
   test('logout clears SecureStorage tokens', () async {
     when(() => mockSecureStorage.clearTokens()).thenAnswer((_) async {});

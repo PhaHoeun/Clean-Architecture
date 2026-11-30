@@ -25,8 +25,9 @@ final checkoutCartUseCaseProvider = Provider<CheckoutCartUseCase>((ref) {
   return CheckoutCartUseCase(ref.watch(cartRepositoryProvider));
 });
 
-final cartControllerProvider =
-    AsyncNotifierProvider<CartController, Cart>(CartController.new);
+final cartControllerProvider = AsyncNotifierProvider<CartController, Cart>(
+  CartController.new,
+);
 
 final cartTotalQuantityProvider = Provider<int>((ref) {
   return ref.watch(cartControllerProvider).value?.totalQuantity ?? 0;
@@ -54,18 +55,18 @@ class CartController extends AsyncNotifier<Cart> {
 
   Future<void> addItem(Product product, {int quantity = 1}) async {
     final userId = _requireUserId();
-    final updated = await ref.read(cartRepositoryProvider).addItem(
-          userId: userId,
-          product: product,
-          quantity: quantity,
-        );
+    final updated = await ref
+        .read(cartRepositoryProvider)
+        .addItem(userId: userId, product: product, quantity: quantity);
     if (!ref.mounted) return;
     state = AsyncData(updated);
   }
 
   Future<void> updateQuantity(int productId, int quantity) async {
     final userId = _requireUserId();
-    final updated = await ref.read(cartRepositoryProvider).updateQuantity(
+    final updated = await ref
+        .read(cartRepositoryProvider)
+        .updateQuantity(
           userId: userId,
           productId: productId,
           quantity: quantity,
@@ -76,25 +77,27 @@ class CartController extends AsyncNotifier<Cart> {
 
   Future<void> removeItem(int productId) async {
     final userId = _requireUserId();
-    final updated = await ref.read(cartRepositoryProvider).removeItem(
-          userId: userId,
-          productId: productId,
-        );
+    final updated = await ref
+        .read(cartRepositoryProvider)
+        .removeItem(userId: userId, productId: productId);
     if (!ref.mounted) return;
     state = AsyncData(updated);
   }
 
   Future<void> clearCart() async {
     final userId = _requireUserId();
-    final updated =
-        await ref.read(cartRepositoryProvider).clearCart(userId: userId);
+    final updated = await ref
+        .read(cartRepositoryProvider)
+        .clearCart(userId: userId);
     if (!ref.mounted) return;
     state = AsyncData(updated);
   }
 
   Future<OrderReceipt> checkout() async {
     final current = state.value ?? Cart.empty(_requireUserId());
-    final receipt = await ref.read(checkoutCartUseCaseProvider).execute(current);
+    final receipt = await ref
+        .read(checkoutCartUseCaseProvider)
+        .execute(current);
     if (ref.mounted) {
       state = AsyncData(Cart.empty(current.userId));
     }

@@ -15,10 +15,7 @@ class ProductRemoteDataSource {
   }) async {
     final trimmedQuery = query?.trim();
     final String path;
-    final Map<String, dynamic> queryParameters = {
-      'limit': limit,
-      'skip': skip,
-    };
+    final Map<String, dynamic> queryParameters = {'limit': limit, 'skip': skip};
 
     if (trimmedQuery != null && trimmedQuery.isNotEmpty) {
       path = '/products/search';

@@ -19,9 +19,8 @@ final class NetworkFailure extends AppFailure {
 }
 
 final class AuthFailure extends AppFailure {
-  const AuthFailure([
-    super.message = 'Session expired. Please sign in again.',
-  ]) : super(statusCode: 401);
+  const AuthFailure([super.message = 'Session expired. Please sign in again.'])
+    : super(statusCode: 401);
 }
 
 final class ServerFailure extends AppFailure {

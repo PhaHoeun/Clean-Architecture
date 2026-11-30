@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('AppValidators', () {
     test('required returns error on blank input and null on valid input', () {
-      expect(AppValidators.required('   ', fieldName: 'Username'),
-          'Username is required');
+      expect(
+        AppValidators.required('   ', fieldName: 'Username'),
+        'Username is required',
+      );
       expect(AppValidators.required('emilys', fieldName: 'Username'), isNull);
     });
 

@@ -16,10 +16,7 @@ abstract interface class CartRepository {
     required int quantity,
   });
 
-  Future<Cart> removeItem({
-    required int userId,
-    required int productId,
-  });
+  Future<Cart> removeItem({required int userId, required int productId});
 
   Future<Cart> clearCart({required int userId});
 }

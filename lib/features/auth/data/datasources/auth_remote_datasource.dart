@@ -13,11 +13,7 @@ class AuthRemoteDataSource {
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/auth/login',
-      data: {
-        'username': username,
-        'password': password,
-        'expiresInMins': 30,
-      },
+      data: {'username': username, 'password': password, 'expiresInMins': 30},
     );
 
     return AuthUserDto.fromJson(response.data!);

@@ -1,7 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shared network image widget with consistent placeholder, error fallback,
-/// and optional clipping.
+/// Shared network image widget with disk/memory caching, loading placeholder,
+/// and error fallback.
 class AppNetworkImage extends StatelessWidget {
   const AppNetworkImage({
     super.key,
@@ -40,24 +41,20 @@ class AppNetworkImage extends StatelessWidget {
         width: width,
         height: height,
         color: bgColor,
-        child: Image.network(
-          url,
+        child: CachedNetworkImage(
+          imageUrl: url,
           width: width,
           height: height,
           fit: fit,
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return const Center(
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            );
-          },
-          errorBuilder: (_, _, _) => Center(
-            child: Icon(fallbackIcon, size: fallbackIconSize),
+          placeholder: (_, _) => const Center(
+            child: SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
           ),
+          errorWidget: (_, _, _) =>
+              Center(child: Icon(fallbackIcon, size: fallbackIconSize)),
         ),
       );
     }

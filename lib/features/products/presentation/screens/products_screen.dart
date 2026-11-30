@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/widgets/async_value_view.dart';
-import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../cart/presentation/providers/cart_controller.dart';
 import '../../domain/entities/product.dart';
 import '../providers/products_controller.dart';
@@ -64,15 +63,14 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             content: Text('Added "${product.title}" to cart'),
             action: SnackBarAction(
               label: 'View Cart',
-              onPressed: () => context.push(AppRoutes.cart),
+              onPressed: () => context.go(AppRoutes.cart),
             ),
           ),
         );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -81,38 +79,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final productsState = ref.watch(productsControllerProvider);
     final categoriesState = ref.watch(productCategoriesProvider);
     final filter = ref.watch(productsFilterProvider);
-    final cartCount = ref.watch(cartTotalQuantityProvider);
-    final user = ref.watch(authControllerProvider).value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Shop'),
-        actions: [
-          IconButton(
-            onPressed: () => context.push(AppRoutes.cart),
-            tooltip: 'Cart',
-            icon: Badge.count(
-              count: cartCount,
-              isLabelVisible: cartCount > 0,
-              child: const Icon(Icons.shopping_cart_outlined),
-            ),
-          ),
-          IconButton(
-            onPressed: () => context.push(AppRoutes.profile),
-            tooltip: 'Account',
-            icon: CircleAvatar(
-              radius: 14,
-              backgroundImage: (user != null && user.image.isNotEmpty)
-                  ? NetworkImage(user.image)
-                  : null,
-              child: (user == null || user.image.isEmpty)
-                  ? const Icon(Icons.person_outline, size: 18)
-                  : null,
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Clean Shop')),
       body: Column(
         children: [
           Padding(
@@ -210,23 +179,24 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                         sliver: SliverGrid(
                           gridDelegate:
                               const SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 220,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 0.68,
-                          ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              final product = state.products[index];
-                              return ProductCard(
-                                product: product,
-                                onTap: () => context
-                                    .push(AppRoutes.productDetail(product.id)),
-                                onAddToCart: () => _addToCart(product),
-                              );
-                            },
-                            childCount: state.products.length,
-                          ),
+                                maxCrossAxisExtent: 220,
+                                mainAxisSpacing: 12,
+                                crossAxisSpacing: 12,
+                                childAspectRatio: 0.68,
+                              ),
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final product = state.products[index];
+                            return ProductCard(
+                              product: product,
+                              onTap: () => context.push(
+                                AppRoutes.productDetail(product.id),
+                              ),
+                              onAddToCart: () => _addToCart(product),
+                            );
+                          }, childCount: state.products.length),
                         ),
                       ),
                       if (state.isLoadingMore)

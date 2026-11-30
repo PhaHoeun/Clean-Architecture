@@ -42,8 +42,8 @@ abstract class CartItemDto with _$CartItemDto {
     final computedDiscounted = discountedTotal > 0
         ? discountedTotal
         : (discountPercentage > 0
-            ? computedTotal * (1 - discountPercentage / 100)
-            : computedTotal);
+              ? computedTotal * (1 - discountPercentage / 100)
+              : computedTotal);
 
     return CartItem(
       productId: productId,

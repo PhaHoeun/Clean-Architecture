@@ -10,7 +10,9 @@ import '../../domain/repositories/product_repository.dart';
 
 part 'products_controller.freezed.dart';
 
-final productRemoteDataSourceProvider = Provider<ProductRemoteDataSource>((ref) {
+final productRemoteDataSourceProvider = Provider<ProductRemoteDataSource>((
+  ref,
+) {
   return ProductRemoteDataSource(ref.watch(dioProvider));
 });
 
@@ -18,28 +20,27 @@ final productRepositoryProvider = Provider<ProductRepository>((ref) {
   return ProductRepositoryImpl(ref.watch(productRemoteDataSourceProvider));
 });
 
-final productCategoriesProvider =
-    FutureProvider<List<ProductCategory>>((ref) {
+final productCategoriesProvider = FutureProvider<List<ProductCategory>>((ref) {
   return ref.watch(productRepositoryProvider).getCategories();
 });
 
-final productDetailProvider =
-    FutureProvider.autoDispose.family<Product, int>((ref, id) {
+final productDetailProvider = FutureProvider.autoDispose.family<Product, int>((
+  ref,
+  id,
+) {
   return ref.watch(productRepositoryProvider).getProductById(id);
 });
 
 @freezed
 abstract class ProductsFilter with _$ProductsFilter {
-  const factory ProductsFilter({
-    @Default('') String query,
-    String? category,
-  }) = _ProductsFilter;
+  const factory ProductsFilter({@Default('') String query, String? category}) =
+      _ProductsFilter;
 }
 
 final productsFilterProvider =
     NotifierProvider<ProductsFilterNotifier, ProductsFilter>(
-  ProductsFilterNotifier.new,
-);
+      ProductsFilterNotifier.new,
+    );
 
 class ProductsFilterNotifier extends Notifier<ProductsFilter> {
   @override
@@ -76,8 +77,8 @@ abstract class ProductsState with _$ProductsState {
 
 final productsControllerProvider =
     AsyncNotifierProvider<ProductsController, ProductsState>(
-  ProductsController.new,
-);
+      ProductsController.new,
+    );
 
 class ProductsController extends AsyncNotifier<ProductsState> {
   static const _pageSize = 20;
@@ -85,7 +86,9 @@ class ProductsController extends AsyncNotifier<ProductsState> {
   @override
   Future<ProductsState> build() async {
     final filter = ref.watch(productsFilterProvider);
-    final page = await ref.watch(productRepositoryProvider).getProducts(
+    final page = await ref
+        .watch(productRepositoryProvider)
+        .getProducts(
           query: filter.query,
           category: filter.category,
           limit: _pageSize,
@@ -112,7 +115,9 @@ class ProductsController extends AsyncNotifier<ProductsState> {
     final filter = ref.read(productsFilterProvider);
 
     try {
-      final page = await ref.read(productRepositoryProvider).getProducts(
+      final page = await ref
+          .read(productRepositoryProvider)
+          .getProducts(
             query: filter.query,
             category: filter.category,
             limit: _pageSize,

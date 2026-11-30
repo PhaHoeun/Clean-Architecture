@@ -39,15 +39,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             content: Text('Added $_quantity x "${product.title}" to cart'),
             action: SnackBarAction(
               label: 'Cart',
-              onPressed: () => context.push(AppRoutes.cart),
+              onPressed: () => context.go(AppRoutes.cart),
             ),
           ),
         );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     } finally {
       if (mounted) {
         setState(() => _isAdding = false);
@@ -66,7 +65,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         title: const Text('Product Details'),
         actions: [
           IconButton(
-            onPressed: () => context.push(AppRoutes.cart),
+            onPressed: () => context.go(AppRoutes.cart),
             icon: Badge.count(
               count: cartCount,
               isLabelVisible: cartCount > 0,
@@ -79,8 +78,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
         value: productState,
         onRetry: () => ref.invalidate(productDetailProvider(widget.productId)),
         data: (product) {
-          final gallery =
-              product.images.isNotEmpty ? product.images : [product.thumbnail];
+          final gallery = product.images.isNotEmpty
+              ? product.images
+              : [product.thumbnail];
 
           return Column(
             children: [
@@ -229,9 +229,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                   ),
                                 )
                               : const Icon(Icons.add_shopping_cart_rounded),
-                          label: Text(
-                            _isAdding ? 'Adding...' : 'Add to Cart',
-                          ),
+                          label: Text(_isAdding ? 'Adding...' : 'Add to Cart'),
                         ),
                       ),
                     ],

@@ -38,57 +38,57 @@ void main() {
     );
   });
 
-  test('addItem creates remote cart and increments existing product quantity',
-      () async {
-    when(() => mockRemote.getUserCart(1)).thenAnswer((_) async => null);
-    when(
-      () => mockRemote.addCart(
-        userId: 1,
-        products: any(named: 'products'),
-      ),
-    ).thenAnswer(
-      (_) async => const CartDto(
-        id: 51,
-        userId: 1,
-        products: [],
-        total: 20,
-        discountedTotal: 18,
-        totalProducts: 1,
-        totalQuantity: 1,
-      ),
-    );
+  test(
+    'addItem creates remote cart and increments existing product quantity',
+    () async {
+      when(() => mockRemote.getUserCart(1)).thenAnswer((_) async => null);
+      when(
+        () => mockRemote.addCart(userId: 1, products: any(named: 'products')),
+      ).thenAnswer(
+        (_) async => const CartDto(
+          id: 51,
+          userId: 1,
+          products: [],
+          total: 20,
+          discountedTotal: 18,
+          totalProducts: 1,
+          totalQuantity: 1,
+        ),
+      );
 
-    final firstCart =
-        await repository.addItem(userId: 1, product: sampleProduct);
-    expect(firstCart.totalQuantity, 1);
-    expect(firstCart.total, 20);
-    expect(firstCart.discountedTotal, 18);
+      final firstCart = await repository.addItem(
+        userId: 1,
+        product: sampleProduct,
+      );
+      expect(firstCart.totalQuantity, 1);
+      expect(firstCart.total, 20);
+      expect(firstCart.discountedTotal, 18);
 
-    final secondCart =
-        await repository.addItem(userId: 1, product: sampleProduct, quantity: 2);
-    expect(secondCart.totalQuantity, 3);
-    expect(secondCart.total, 60);
-    expect(secondCart.discountedTotal, 54);
-  });
+      final secondCart = await repository.addItem(
+        userId: 1,
+        product: sampleProduct,
+        quantity: 2,
+      );
+      expect(secondCart.totalQuantity, 3);
+      expect(secondCart.total, 60);
+      expect(secondCart.discountedTotal, 54);
+    },
+  );
 
   test('clearCart resets cart to empty', () async {
     when(() => mockRemote.getUserCart(1)).thenAnswer((_) async => null);
-    when(
-      () => mockRemote.addCart(
-        userId: 1,
-        products: any(named: 'products'),
-      ),
-    ).thenAnswer(
-      (_) async => const CartDto(
-        id: 51,
-        userId: 1,
-        products: [],
-        total: 20,
-        discountedTotal: 18,
-        totalProducts: 1,
-        totalQuantity: 1,
-      ),
-    );
+    when(() => mockRemote.addCart(userId: 1, products: any(named: 'products')))
+        .thenAnswer(
+          (_) async => const CartDto(
+            id: 51,
+            userId: 1,
+            products: [],
+            total: 20,
+            discountedTotal: 18,
+            totalProducts: 1,
+            totalQuantity: 1,
+          ),
+        );
 
     await repository.addItem(userId: 1, product: sampleProduct);
     final cleared = await repository.clearCart(userId: 1);

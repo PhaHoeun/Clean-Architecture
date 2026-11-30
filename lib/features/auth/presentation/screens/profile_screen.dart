@@ -14,9 +14,7 @@ class ProfileScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     if (user == null) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -28,8 +26,9 @@ class ProfileScreen extends ConsumerWidget {
             child: CircleAvatar(
               radius: 48,
               backgroundColor: theme.colorScheme.primaryContainer,
-              backgroundImage:
-                  user.image.isNotEmpty ? NetworkImage(user.image) : null,
+              backgroundImage: user.image.isNotEmpty
+                  ? NetworkImage(user.image)
+                  : null,
               child: user.image.isEmpty
                   ? Text(
                       user.firstName.isNotEmpty ? user.firstName[0] : '?',

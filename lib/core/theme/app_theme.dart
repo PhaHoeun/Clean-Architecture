@@ -6,20 +6,20 @@ import 'app_spacing.dart';
 /// Centralized Material 3 light and dark themes.
 abstract final class AppTheme {
   static ThemeData get light => _buildTheme(
-        brightness: Brightness.light,
-        scaffoldBackground: AppColors.lightBackground,
-        surface: AppColors.lightSurface,
-        surfaceVariant: AppColors.lightSurfaceVariant,
-        semanticColors: AppSemanticColors.light,
-      );
+    brightness: Brightness.light,
+    scaffoldBackground: AppColors.lightBackground,
+    surface: AppColors.lightSurface,
+    surfaceVariant: AppColors.lightSurfaceVariant,
+    semanticColors: AppSemanticColors.light,
+  );
 
   static ThemeData get dark => _buildTheme(
-        brightness: Brightness.dark,
-        scaffoldBackground: AppColors.darkBackground,
-        surface: AppColors.darkSurface,
-        surfaceVariant: AppColors.darkSurfaceVariant,
-        semanticColors: AppSemanticColors.dark,
-      );
+    brightness: Brightness.dark,
+    scaffoldBackground: AppColors.darkBackground,
+    surface: AppColors.darkSurface,
+    surfaceVariant: AppColors.darkSurfaceVariant,
+    semanticColors: AppSemanticColors.dark,
+  );
 
   static ThemeData _buildTheme({
     required Brightness brightness,
