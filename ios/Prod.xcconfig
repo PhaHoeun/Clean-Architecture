@@ -1,4 +1,4 @@
 #include "Generated.xcconfig"
 
 APP_DISPLAY_NAME = Clean Shop
-PRODUCT_BUNDLE_IDENTIFIER = com.example.cleanArchitecture
+PRODUCT_BUNDLE_IDENTIFIER = pha.structure.cleanArchitecture

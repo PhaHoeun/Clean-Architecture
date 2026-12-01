@@ -8,7 +8,7 @@
 PRODUCT_NAME = clean_architecture
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.cleanArchitecture
+PRODUCT_BUNDLE_IDENTIFIER = pha.structure.cleanArchitecture
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.

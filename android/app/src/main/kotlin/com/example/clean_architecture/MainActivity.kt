@@ -1,4 +1,4 @@
-package com.example.clean_architecture
+package pha.structure.clean_architecture
 
 import io.flutter.embedding.android.FlutterActivity
 
