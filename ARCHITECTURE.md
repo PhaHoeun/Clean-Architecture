@@ -47,7 +47,7 @@ lib/
 1. **Direct Riverpod DI (No extra `di/` or `contracts/` indirection):**
    - Riverpod handles both state and dependency injection directly via `Provider` and `AsyncNotifierProvider`.
 2. **Freezed + `json_serializable`:**
-   - Entities, DTOs, and controller states use `@freezed` for immutable `copyWith`, value equality, `toString`, and JSON serialization.
+   - Entities, DTOs, and notifier states use `@freezed` for immutable `copyWith`, value equality, `toString`, and JSON serialization.
    - Regenerate models after editing `@freezed` files with:
      ```bash
      dart run build_runner build
