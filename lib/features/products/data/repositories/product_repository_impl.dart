@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../../../../core/network/dio_error_mapper.dart';
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_category.dart';
 import '../../domain/entities/product_page.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../datasources/product_remote_datasource.dart';

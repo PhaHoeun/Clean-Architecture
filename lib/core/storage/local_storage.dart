@@ -28,8 +28,4 @@ class LocalStorage {
   Future<void> saveCartJson(int userId, String json) {
     return _prefs.setString('$_cartCachePrefix$userId', json);
   }
-
-  Future<void> clearCartJson(int userId) {
-    return _prefs.remove('$_cartCachePrefix$userId');
-  }
 }

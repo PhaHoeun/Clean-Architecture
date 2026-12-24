@@ -54,6 +54,11 @@ final dioProvider = Provider<Dio>((ref) {
     );
   }
 
+  ref.onDispose(() {
+    dio.close();
+    refreshDio.close();
+  });
+
   return dio;
 });
 

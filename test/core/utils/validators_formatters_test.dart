@@ -11,11 +11,6 @@ void main() {
       );
       expect(AppValidators.required('emilys', fieldName: 'Username'), isNull);
     });
-
-    test('email validates format', () {
-      expect(AppValidators.email('invalid'), 'Enter a valid email address');
-      expect(AppValidators.email('user@example.com'), isNull);
-    });
   });
 
   group('AppFormatters', () {

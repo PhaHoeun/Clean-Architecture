@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../domain/entities/product.dart';
+import '../../domain/entities/product_category.dart';
 import '../../domain/entities/product_page.dart';
 
 part 'product_dto.freezed.dart';

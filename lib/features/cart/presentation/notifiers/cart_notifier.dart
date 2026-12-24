@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/local_storage.dart';
-import '../../../auth/presentation/providers/auth_controller.dart';
+import '../../../auth/presentation/notifiers/auth_notifier.dart';
 import '../../../products/domain/entities/product.dart';
 import '../../data/datasources/cart_remote_datasource.dart';
 import '../../data/repositories/cart_repository_impl.dart';
@@ -25,19 +25,11 @@ final checkoutCartUseCaseProvider = Provider<CheckoutCartUseCase>((ref) {
   return CheckoutCartUseCase(ref.watch(cartRepositoryProvider));
 });
 
-final cartControllerProvider = AsyncNotifierProvider<CartController, Cart>(
-  CartController.new,
-);
-
-final cartTotalQuantityProvider = Provider<int>((ref) {
-  return ref.watch(cartControllerProvider).value?.totalQuantity ?? 0;
-});
-
-class CartController extends AsyncNotifier<Cart> {
+class CartNotifier extends AsyncNotifier<Cart> {
   @override
   Future<Cart> build() async {
     final userId = ref.watch(
-      authControllerProvider.select((auth) => auth.value?.id),
+      authNotifierProvider.select((auth) => auth.value?.id),
     );
     if (userId == null) {
       return Cart.empty(0);
@@ -46,51 +38,47 @@ class CartController extends AsyncNotifier<Cart> {
   }
 
   int _requireUserId() {
-    final userId = ref.read(authControllerProvider).value?.id;
+    final userId = ref.read(authNotifierProvider).value?.id;
     if (userId == null) {
       throw StateError('User must be signed in to modify the cart.');
     }
     return userId;
   }
 
-  Future<void> addItem(Product product, {int quantity = 1}) async {
+  Future<void> _mutateCart(
+    Future<Cart> Function(CartRepository repo, int userId) action,
+  ) async {
     final userId = _requireUserId();
-    final updated = await ref
-        .read(cartRepositoryProvider)
-        .addItem(userId: userId, product: product, quantity: quantity);
+    final updated = await action(ref.read(cartRepositoryProvider), userId);
     if (!ref.mounted) return;
     state = AsyncData(updated);
   }
 
-  Future<void> updateQuantity(int productId, int quantity) async {
-    final userId = _requireUserId();
-    final updated = await ref
-        .read(cartRepositoryProvider)
-        .updateQuantity(
-          userId: userId,
-          productId: productId,
-          quantity: quantity,
-        );
-    if (!ref.mounted) return;
-    state = AsyncData(updated);
+  Future<void> addItem(Product product, {int quantity = 1}) {
+    return _mutateCart(
+      (repo, userId) =>
+          repo.addItem(userId: userId, product: product, quantity: quantity),
+    );
   }
 
-  Future<void> removeItem(int productId) async {
-    final userId = _requireUserId();
-    final updated = await ref
-        .read(cartRepositoryProvider)
-        .removeItem(userId: userId, productId: productId);
-    if (!ref.mounted) return;
-    state = AsyncData(updated);
+  Future<void> updateQuantity(int productId, int quantity) {
+    return _mutateCart(
+      (repo, userId) => repo.updateQuantity(
+        userId: userId,
+        productId: productId,
+        quantity: quantity,
+      ),
+    );
   }
 
-  Future<void> clearCart() async {
-    final userId = _requireUserId();
-    final updated = await ref
-        .read(cartRepositoryProvider)
-        .clearCart(userId: userId);
-    if (!ref.mounted) return;
-    state = AsyncData(updated);
+  Future<void> removeItem(int productId) {
+    return _mutateCart(
+      (repo, userId) => repo.removeItem(userId: userId, productId: productId),
+    );
+  }
+
+  Future<void> clearCart() {
+    return _mutateCart((repo, userId) => repo.clearCart(userId: userId));
   }
 
   Future<OrderReceipt> checkout() async {
@@ -104,3 +92,11 @@ class CartController extends AsyncNotifier<Cart> {
     return receipt;
   }
 }
+
+final cartNotifierProvider = AsyncNotifierProvider<CartNotifier, Cart>(
+  CartNotifier.new,
+);
+
+final cartTotalQuantityProvider = Provider<int>((ref) {
+  return ref.watch(cartNotifierProvider).value?.totalQuantity ?? 0;
+});

@@ -2,14 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/app_config.dart';
-import '../providers/auth_controller.dart';
+import '../notifiers/auth_notifier.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authControllerProvider).value;
+    final user = ref.watch(authNotifierProvider).value;
     final config = ref.watch(appConfigProvider);
     final theme = Theme.of(context);
 
@@ -81,7 +81,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           OutlinedButton.icon(
-            onPressed: () => ref.read(authControllerProvider.notifier).logout(),
+            onPressed: () => ref.read(authNotifierProvider.notifier).logout(),
             icon: const Icon(Icons.logout_rounded),
             label: const Text('Sign Out'),
             style: OutlinedButton.styleFrom(

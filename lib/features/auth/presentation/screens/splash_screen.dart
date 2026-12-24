@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_assets.dart';
-import '../providers/auth_controller.dart';
+import '../notifiers/auth_notifier.dart';
 
 /// Initial loading and session-restore screen shown while auth state initializes.
 class SplashScreen extends ConsumerWidget {
@@ -11,7 +11,7 @@ class SplashScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authControllerProvider);
+    final authState = ref.watch(authNotifierProvider);
     final config = ref.watch(appConfigProvider);
     final theme = Theme.of(context);
 
@@ -36,14 +36,14 @@ class SplashScreen extends ConsumerWidget {
                             const SizedBox(height: 16),
                             FilledButton(
                               onPressed: () => ref
-                                  .read(authControllerProvider.notifier)
+                                  .read(authNotifierProvider.notifier)
                                   .retryRestore(),
                               child: const Text('Retry'),
                             ),
                             const SizedBox(height: 8),
                             TextButton(
                               onPressed: () => ref
-                                  .read(authControllerProvider.notifier)
+                                  .read(authNotifierProvider.notifier)
                                   .logout(),
                               child: const Text('Sign In Again'),
                             ),

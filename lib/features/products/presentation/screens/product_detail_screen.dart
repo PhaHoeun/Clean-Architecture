@@ -4,12 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/app_network_image.dart';
 import '../../../../core/widgets/async_value_view.dart';
-import '../../../cart/presentation/providers/cart_controller.dart';
+import '../../../cart/presentation/notifiers/cart_notifier.dart';
 import '../../domain/entities/product.dart';
-import '../providers/products_controller.dart';
+import '../notifiers/products_notifier.dart';
 
 class ProductDetailScreen extends ConsumerStatefulWidget {
   const ProductDetailScreen({super.key, required this.productId});
@@ -29,7 +30,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     setState(() => _isAdding = true);
     try {
       await ref
-          .read(cartControllerProvider.notifier)
+          .read(cartNotifierProvider.notifier)
           .addItem(product, quantity: _quantity);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -123,14 +124,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.md),
                           Text(
                             product.title,
                             style: theme.textTheme.headlineSmall?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpacing.md),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.baseline,
                             textBaseline: TextBaseline.alphabetic,
@@ -154,7 +155,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ],
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpacing.sm),
                           Text(
                             product.stock > 0
                                 ? '${product.stock} in stock'
@@ -165,7 +166,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                   : theme.colorScheme.error,
                             ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpacing.lg),
                           Text(
                             'Description',
                             style: theme.textTheme.titleMedium?.copyWith(
@@ -186,7 +187,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
               SafeArea(
                 top: false,
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
                     border: Border(
@@ -202,7 +203,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         icon: const Icon(Icons.remove_rounded),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
                         child: Text(
                           '$_quantity',
                           style: theme.textTheme.titleMedium,
@@ -214,7 +217,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             : null,
                         icon: const Icon(Icons.add_rounded),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: AppSpacing.lg),
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: product.stock > 0 && !_isAdding

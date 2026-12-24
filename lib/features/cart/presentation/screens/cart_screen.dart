@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_assets.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/async_value_view.dart';
 import '../../domain/entities/cart.dart';
-import '../providers/cart_controller.dart';
+import '../notifiers/cart_notifier.dart';
 import '../widgets/cart_item_tile.dart';
 
 class CartScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class CartScreen extends ConsumerWidget {
         title: const Text('Confirm Order'),
         content: Text(
           'Place order for ${cart.totalQuantity} item(s) totaling '
-          '\$${cart.discountedTotal.toStringAsFixed(2)}?',
+          '${AppFormatters.currency(cart.discountedTotal)}?',
         ),
         actions: [
           TextButton(
@@ -53,13 +54,13 @@ class CartScreen extends ConsumerWidget {
 
     try {
       final receipt = await ref
-          .read(cartControllerProvider.notifier)
+          .read(cartNotifierProvider.notifier)
           .checkout();
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Order ${receipt.orderId} placed (\$${receipt.finalTotal.toStringAsFixed(2)})!',
+            'Order ${receipt.orderId} placed (${AppFormatters.currency(receipt.finalTotal)})!',
           ),
         ),
       );
@@ -72,7 +73,7 @@ class CartScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cartState = ref.watch(cartControllerProvider);
+    final cartState = ref.watch(cartNotifierProvider);
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -83,7 +84,7 @@ class CartScreen extends ConsumerWidget {
             TextButton(
               onPressed: () => _runCartAction(
                 context,
-                () => ref.read(cartControllerProvider.notifier).clearCart(),
+                () => ref.read(cartNotifierProvider.notifier).clearCart(),
               ),
               child: const Text('Clear'),
             ),
@@ -91,29 +92,29 @@ class CartScreen extends ConsumerWidget {
       ),
       body: AsyncValueView<Cart>(
         value: cartState,
-        onRetry: () => ref.invalidate(cartControllerProvider),
+        onRetry: () => ref.invalidate(cartNotifierProvider),
         data: (cart) {
           if (cart.isEmpty) {
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Image.asset(AppAssets.emptyCart, width: 96, height: 96),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
                       'Your cart is empty',
                       style: theme.textTheme.titleLarge,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Add products from the shop to see them here.',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.xl),
                     FilledButton(
                       onPressed: () => context.go(AppRoutes.products),
                       child: const Text('Browse Products'),
@@ -133,12 +134,12 @@ class CartScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   itemCount: cart.items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
                   itemBuilder: (context, index) {
                     final item = cart.items[index];
-                    final notifier = ref.read(cartControllerProvider.notifier);
+                    final notifier = ref.read(cartNotifierProvider.notifier);
                     return CartItemTile(
                       item: item,
                       onIncrement: () => _runCartAction(

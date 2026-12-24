@@ -20,11 +20,7 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
   );
 });
 
-final authControllerProvider = AsyncNotifierProvider<AuthController, AuthUser?>(
-  AuthController.new,
-);
-
-class AuthController extends AsyncNotifier<AuthUser?> {
+class AuthNotifier extends AsyncNotifier<AuthUser?> {
   StreamSubscription<void>? _sessionExpiredSub;
 
   @override
@@ -63,3 +59,7 @@ class AuthController extends AsyncNotifier<AuthUser?> {
     );
   }
 }
+
+final authNotifierProvider = AsyncNotifierProvider<AuthNotifier, AuthUser?>(
+  AuthNotifier.new,
+);

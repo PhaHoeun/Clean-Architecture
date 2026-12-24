@@ -1,7 +1,7 @@
 import 'package:clean_architecture/features/products/domain/entities/product.dart';
 import 'package:clean_architecture/features/products/domain/entities/product_page.dart';
 import 'package:clean_architecture/features/products/domain/repositories/product_repository.dart';
-import 'package:clean_architecture/features/products/presentation/providers/products_controller.dart';
+import 'package:clean_architecture/features/products/presentation/notifiers/products_notifier.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -38,7 +38,7 @@ void main() {
 
   test('loads initial page and supports loadMore pagination', () async {
     when(
-      () => mockRepo.getProducts(query: '', category: null, limit: 20, skip: 0),
+      () => mockRepo.getProducts(query: null, category: null, limit: 20, skip: 0),
     ).thenAnswer(
       (_) async => ProductPage(
         products: [_makeProduct(1), _makeProduct(2)],
@@ -59,19 +59,19 @@ void main() {
     );
 
     final container = createContainer();
-    final initial = await container.read(productsControllerProvider.future);
+    final initial = await container.read(productsNotifierProvider.future);
     expect(initial.products.length, 2);
     expect(initial.hasMore, isTrue);
 
-    await container.read(productsControllerProvider.notifier).loadMore();
-    final afterLoadMore = container.read(productsControllerProvider).value!;
+    await container.read(productsNotifierProvider.notifier).loadMore();
+    final afterLoadMore = container.read(productsNotifierProvider).value!;
     expect(afterLoadMore.products.length, 3);
     expect(afterLoadMore.hasMore, isFalse);
   });
 
-  test('changing search query reloads products', () async {
+  test('changing search query and category reloads products', () async {
     when(
-      () => mockRepo.getProducts(query: '', category: null, limit: 20, skip: 0),
+      () => mockRepo.getProducts(query: null, category: null, limit: 20, skip: 0),
     ).thenAnswer(
       (_) async => ProductPage(
         products: [_makeProduct(1)],
@@ -95,13 +95,33 @@ void main() {
         limit: 20,
       ),
     );
+    when(
+      () => mockRepo.getProducts(
+        query: '',
+        category: 'beauty',
+        limit: 20,
+        skip: 0,
+      ),
+    ).thenAnswer(
+      (_) async => ProductPage(
+        products: [_makeProduct(4)],
+        total: 1,
+        skip: 0,
+        limit: 20,
+      ),
+    );
 
     final container = createContainer();
-    await container.read(productsControllerProvider.future);
+    await container.read(productsNotifierProvider.future);
 
-    container.read(productsFilterProvider.notifier).setQuery('phone');
-    final filtered = await container.read(productsControllerProvider.future);
+    final controller = container.read(productsNotifierProvider.notifier);
+    await controller.setQuery('phone');
+    expect(container.read(productsNotifierProvider).value!.products.single.id, 9);
 
-    expect(filtered.products.single.id, 9);
+    await controller.selectCategory('beauty');
+    final byCategory = container.read(productsNotifierProvider).value!;
+    expect(byCategory.products.single.id, 4);
+    expect(byCategory.query, isEmpty);
+    expect(byCategory.category, 'beauty');
   });
 }

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/cart/presentation/providers/cart_controller.dart';
+import '../../features/cart/presentation/notifiers/cart_notifier.dart';
 
 /// Root navigation shell hosting the persistent bottom navigation bar.
 class AppShellScaffold extends ConsumerWidget {

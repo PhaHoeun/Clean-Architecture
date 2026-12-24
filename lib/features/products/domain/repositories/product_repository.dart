@@ -1,4 +1,5 @@
 import '../entities/product.dart';
+import '../entities/product_category.dart';
 import '../entities/product_page.dart';
 
 abstract interface class ProductRepository {

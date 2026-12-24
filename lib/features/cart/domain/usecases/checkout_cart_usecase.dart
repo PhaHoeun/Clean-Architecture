@@ -1,21 +1,23 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
-
 import '../../../../core/error/app_failure.dart';
 import '../entities/cart.dart';
 import '../repositories/cart_repository.dart';
 
-part 'checkout_cart_usecase.freezed.dart';
+class OrderReceipt {
+  const OrderReceipt({
+    required this.orderId,
+    required this.itemCount,
+    required this.subtotal,
+    required this.discountSavings,
+    required this.finalTotal,
+    required this.createdAt,
+  });
 
-@freezed
-abstract class OrderReceipt with _$OrderReceipt {
-  const factory OrderReceipt({
-    required String orderId,
-    required int itemCount,
-    required double subtotal,
-    required double discountSavings,
-    required double finalTotal,
-    required DateTime createdAt,
-  }) = _OrderReceipt;
+  final String orderId;
+  final int itemCount;
+  final double subtotal;
+  final double discountSavings;
+  final double finalTotal;
+  final DateTime createdAt;
 }
 
 /// Example selective UseCase for multi-step domain logic (validation + totals +
