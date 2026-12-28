@@ -7,14 +7,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/logging/app_provider_observer.dart';
+import 'core/logging/crash_reporter.dart';
 import 'core/storage/local_storage.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final config = AppConfig.fromEnvironment();
+  final crashReporter = CrashReporter(config: config);
+  await crashReporter.initialize();
 
-  _setupGlobalErrorHandling(config);
+  _setupGlobalErrorHandling(crashReporter);
 
   runApp(
     ProviderScope(
@@ -22,44 +25,28 @@ Future<void> main() async {
         AppProviderObserver(
           enabled: config.enableLogging,
           onError: (error, stackTrace) {
-            _reportError('Riverpod', error, stackTrace, config);
+            crashReporter.recordError('Riverpod', error, stackTrace);
           },
         ),
       ],
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         appConfigProvider.overrideWithValue(config),
+        crashReporterProvider.overrideWithValue(crashReporter),
       ],
       child: const CleanShopApp(),
     ),
   );
 }
 
-void _setupGlobalErrorHandling(AppConfig config) {
+void _setupGlobalErrorHandling(CrashReporter crashReporter) {
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
-    _reportError(
-      'FlutterError',
-      details.exception,
-      details.stack ?? StackTrace.current,
-      config,
-    );
+    crashReporter.recordFlutterFatalError(details);
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
-    _reportError('PlatformDispatcher', error, stack, config);
+    crashReporter.recordError('PlatformDispatcher', error, stack, fatal: true);
     return true;
   };
-}
-
-void _reportError(
-  String source,
-  Object error,
-  StackTrace stackTrace,
-  AppConfig config,
-) {
-  // Hook Crashlytics / Sentry reporting here when integrated.
-  if (config.enableLogging) {
-    debugPrint('[$source] $error\n$stackTrace');
-  }
 }

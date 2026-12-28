@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "97979440066",
+    "project_id": "clean-architecture-pha",
+    "storage_bucket": "clean-architecture-pha.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:97979440066:android:79859d2b4d6ecd62c4545b",
+        "android_client_info": {
+          "package_name": "pha.structure.clean_architecture"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzLn_C7be0Ne4FiHuOvgE7TAP0cRktazA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:97979440066:android:a7aa1abd711952d2c4545b",
+        "android_client_info": {
+          "package_name": "pha.structure.clean_architecture.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzLn_C7be0Ne4FiHuOvgE7TAP0cRktazA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:97979440066:android:d82208da10381573c4545b",
+        "android_client_info": {
+          "package_name": "pha.structure.clean_architecture.uat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzLn_C7be0Ne4FiHuOvgE7TAP0cRktazA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
