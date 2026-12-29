@@ -36,7 +36,21 @@ AppFailure mapDioError(DioException error) {
 
     case DioExceptionType.badCertificate:
     case DioExceptionType.unknown:
-      return const UnknownFailure();
+      return UnknownFailure.from(error.error ?? error);
+  }
+}
+
+/// Runs an API call so that it only ever throws [AppFailure]s, including when
+/// the response body does not have the expected shape.
+Future<T> guardApi<T>(Future<T> Function() call) async {
+  try {
+    return await call();
+  } on AppFailure {
+    rethrow;
+  } on DioException catch (error, stackTrace) {
+    Error.throwWithStackTrace(mapDioError(error), stackTrace);
+  } catch (error, stackTrace) {
+    Error.throwWithStackTrace(UnknownFailure.from(error), stackTrace);
   }
 }
 

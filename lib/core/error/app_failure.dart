@@ -42,5 +42,15 @@ final class ValidationFailure extends AppFailure {
 final class UnknownFailure extends AppFailure {
   const UnknownFailure([
     super.message = 'Something went wrong. Please try again.',
-  ]);
+  ]) : cause = null;
+
+  /// Wraps an unexpected error, keeping it as [cause] for crash reports.
+  const UnknownFailure.from(Object this.cause)
+    : super('Something went wrong. Please try again.');
+
+  final Object? cause;
 }
+
+/// Text that is safe to show to users for any [error].
+String failureMessage(Object? error) =>
+    error is AppFailure ? error.message : const UnknownFailure().message;

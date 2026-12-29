@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_assets.dart';
+import '../../../../core/error/app_failure.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/validators.dart';
 import '../notifiers/auth_notifier.dart';
@@ -47,7 +48,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authNotifierProvider);
     final isLoading = authState.isLoading;
-    final errorMessage = authState.hasError ? authState.error.toString() : null;
+    final errorMessage = authState.hasError
+        ? failureMessage(authState.error)
+        : null;
     final theme = Theme.of(context);
 
     return Scaffold(

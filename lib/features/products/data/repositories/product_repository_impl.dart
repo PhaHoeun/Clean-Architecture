@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-
 import '../../../../core/network/dio_error_mapper.dart';
 import '../../domain/entities/product.dart';
 import '../../domain/entities/product_category.dart';
@@ -18,8 +16,8 @@ class ProductRepositoryImpl implements ProductRepository {
     String? category,
     int limit = 20,
     int skip = 0,
-  }) async {
-    try {
+  }) {
+    return guardApi(() async {
       final dto = await _remoteDataSource.getProducts(
         query: query,
         category: category,
@@ -27,28 +25,22 @@ class ProductRepositoryImpl implements ProductRepository {
         skip: skip,
       );
       return dto.toEntity();
-    } on DioException catch (error) {
-      throw mapDioError(error);
-    }
+    });
   }
 
   @override
-  Future<Product> getProductById(int id) async {
-    try {
+  Future<Product> getProductById(int id) {
+    return guardApi(() async {
       final dto = await _remoteDataSource.getProductById(id);
       return dto.toEntity();
-    } on DioException catch (error) {
-      throw mapDioError(error);
-    }
+    });
   }
 
   @override
-  Future<List<ProductCategory>> getCategories() async {
-    try {
+  Future<List<ProductCategory>> getCategories() {
+    return guardApi(() async {
       final dtos = await _remoteDataSource.getCategories();
       return dtos.map((e) => e.toEntity()).toList(growable: false);
-    } on DioException catch (error) {
-      throw mapDioError(error);
-    }
+    });
   }
 }

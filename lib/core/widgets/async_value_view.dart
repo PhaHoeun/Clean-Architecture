@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../error/app_failure.dart';
+
 /// Reusable widget that renders loading, error (with retry), and data states
 /// consistently across features.
 class AsyncValueView<T> extends StatelessWidget {
@@ -36,7 +38,7 @@ class AsyncValueView<T> extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                error.toString(),
+                failureMessage(error),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),

@@ -205,6 +205,23 @@ void main() {
       ).called(1);
     });
 
+    test('recreates the cart when it no longer exists on the server', () async {
+      when(
+        () => mockRemote.updateCart(
+          cartId: 900,
+          products: any(named: 'products'),
+        ),
+      ).thenThrow(failure(status: 404));
+      when(
+        () => mockRemote.addCart(userId: 1, products: any(named: 'products')),
+      ).thenAnswer((_) async => const CartDto(id: 901, userId: 1));
+
+      final cart = await repository.addItem(userId: 1, product: sampleProduct);
+
+      expect(cart.id, 901);
+      expect(cart.items, hasLength(2));
+    });
+
     test('clearCart deletes the cart on the server', () async {
       when(() => mockRemote.deleteCart(900)).thenAnswer((_) async {});
 

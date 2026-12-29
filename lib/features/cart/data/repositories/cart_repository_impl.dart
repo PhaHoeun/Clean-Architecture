@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
-
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/network/dio_error_mapper.dart';
 import '../../../../core/storage/local_storage.dart';
@@ -50,14 +48,12 @@ class CartRepositoryImpl implements CartRepository {
       if (cached != null) return cached;
     }
 
-    try {
-      final remoteCart = await _remoteDataSource.getUserCart(userId);
-      final cart = remoteCart?.toEntity() ?? Cart.empty(userId);
-      await _saveCartCache(cart);
-      return cart;
-    } on DioException catch (error) {
-      throw mapDioError(error);
-    }
+    final cart = await guardApi(() async {
+      final dto = await _remoteDataSource.getUserCart(userId);
+      return dto?.toEntity() ?? Cart.empty(userId);
+    });
+    await _saveCartCache(cart);
+    return cart;
   }
 
   @override
@@ -136,11 +132,10 @@ class CartRepositoryImpl implements CartRepository {
 
     if (cartId != null && _existsOnServer(cartId)) {
       try {
-        await _remoteDataSource.deleteCart(cartId);
-      } on DioException catch (error) {
-        if (error.response?.statusCode != 404) {
-          throw mapDioError(error);
-        }
+        await guardApi(() => _remoteDataSource.deleteCart(cartId));
+      } on AppFailure catch (failure) {
+        // Already gone on the server.
+        if (failure.statusCode != 404) rethrow;
       }
     }
 
@@ -158,39 +153,33 @@ class CartRepositoryImpl implements CartRepository {
         .map((e) => {'id': e.productId, 'quantity': e.quantity})
         .toList(growable: false);
 
-    int? syncedId = currentId;
+    Future<CartDto> create() => guardApi(
+      () => _remoteDataSource.addCart(userId: userId, products: payload),
+    );
 
-    try {
-      if (currentId != null && _existsOnServer(currentId)) {
-        final dto = await _remoteDataSource.updateCart(
-          cartId: currentId,
-          products: payload,
-        );
-        syncedId = dto.id ?? currentId;
-      } else {
-        final dto = await _remoteDataSource.addCart(
-          userId: userId,
-          products: payload,
-        );
-        syncedId = dto.id ?? currentId;
-      }
-    } on DioException catch (error) {
-      if (error.response?.statusCode == 404 && currentId != null) {
-        try {
-          final dto = await _remoteDataSource.addCart(
-            userId: userId,
+    CartDto saved;
+    if (currentId != null && _existsOnServer(currentId)) {
+      try {
+        saved = await guardApi(
+          () => _remoteDataSource.updateCart(
+            cartId: currentId,
             products: payload,
-          );
-          syncedId = dto.id ?? currentId;
-        } on DioException catch (retryError) {
-          throw mapDioError(retryError);
-        }
-      } else {
-        throw mapDioError(error);
+          ),
+        );
+      } on AppFailure catch (failure) {
+        // The cart was deleted on the server, so start a new one.
+        if (failure.statusCode != 404) rethrow;
+        saved = await create();
       }
+    } else {
+      saved = await create();
     }
 
-    final updated = Cart.fromItems(id: syncedId, userId: userId, items: items);
+    final updated = Cart.fromItems(
+      id: saved.id ?? currentId,
+      userId: userId,
+      items: items,
+    );
     await _saveCartCache(updated);
     return updated;
   }

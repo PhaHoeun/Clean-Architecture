@@ -54,8 +54,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       return null;
     },
-    errorBuilder: (context, state) =>
-        NotFoundScreen(uri: state.uri.toString()),
+    errorBuilder: (context, state) => NotFoundScreen(uri: state.uri.toString()),
     routes: [
       GoRoute(
         path: AppRoutes.splash,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/constants/app_assets.dart';
+import '../../../../core/error/app_failure.dart';
 import '../notifiers/auth_notifier.dart';
 
 /// Initial loading and session-restore screen shown while auth state initializes.
@@ -30,7 +31,7 @@ class SplashScreen extends ConsumerWidget {
                             const Icon(Icons.cloud_off_rounded, size: 48),
                             const SizedBox(height: 12),
                             Text(
-                              authState.error.toString(),
+                              failureMessage(authState.error),
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 16),

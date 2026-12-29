@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/network/dio_error_mapper.dart';
 import '../../../../core/storage/secure_storage.dart';
@@ -24,24 +22,17 @@ class AuthRepositoryImpl implements AuthRepository {
     }
 
     try {
-      final dto = await _remoteDataSource.getCurrentUser();
+      final dto = await guardApi(_remoteDataSource.getCurrentUser);
       return dto.toEntity();
-    } on DioException catch (error) {
-      final failure = mapDioError(error);
-      if (failure is AuthFailure) {
-        await _secureStorage.clearTokens();
-        return null;
-      }
-      throw failure;
+    } on AuthFailure {
+      await _secureStorage.clearTokens();
+      return null;
     }
   }
 
   @override
-  Future<AuthUser> login({
-    required String username,
-    required String password,
-  }) async {
-    try {
+  Future<AuthUser> login({required String username, required String password}) {
+    return guardApi(() async {
       final dto = await _remoteDataSource.login(
         username: username.trim(),
         password: password,
@@ -59,9 +50,7 @@ class AuthRepositoryImpl implements AuthRepository {
       );
 
       return dto.toEntity();
-    } on DioException catch (error) {
-      throw mapDioError(error);
-    }
+    });
   }
 
   @override

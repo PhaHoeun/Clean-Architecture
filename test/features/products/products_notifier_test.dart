@@ -38,7 +38,8 @@ void main() {
 
   test('loads initial page and supports loadMore pagination', () async {
     when(
-      () => mockRepo.getProducts(query: null, category: null, limit: 20, skip: 0),
+      () =>
+          mockRepo.getProducts(query: null, category: null, limit: 20, skip: 0),
     ).thenAnswer(
       (_) async => ProductPage(
         products: [_makeProduct(1), _makeProduct(2)],
@@ -71,7 +72,8 @@ void main() {
 
   test('changing search query and category reloads products', () async {
     when(
-      () => mockRepo.getProducts(query: null, category: null, limit: 20, skip: 0),
+      () =>
+          mockRepo.getProducts(query: null, category: null, limit: 20, skip: 0),
     ).thenAnswer(
       (_) async => ProductPage(
         products: [_makeProduct(1)],
@@ -116,7 +118,10 @@ void main() {
 
     final controller = container.read(productsNotifierProvider.notifier);
     await controller.setQuery('phone');
-    expect(container.read(productsNotifierProvider).value!.products.single.id, 9);
+    expect(
+      container.read(productsNotifierProvider).value!.products.single.id,
+      9,
+    );
 
     await controller.selectCategory('beauty');
     final byCategory = container.read(productsNotifierProvider).value!;
