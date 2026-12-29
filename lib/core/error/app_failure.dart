@@ -8,6 +8,14 @@ sealed class AppFailure implements Exception {
   final String message;
   final int? statusCode;
 
+  /// Whether the same request may succeed later without any change
+  /// (offline, timeout, or server-side error).
+  bool get isTransient => switch (this) {
+    NetworkFailure() => true,
+    ServerFailure(:final statusCode) => statusCode != null && statusCode >= 500,
+    AuthFailure() || ValidationFailure() || UnknownFailure() => false,
+  };
+
   @override
   String toString() => message;
 }

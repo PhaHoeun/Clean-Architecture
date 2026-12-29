@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'core/error/retry_policy.dart';
 import 'core/logging/app_provider_observer.dart';
 import 'core/logging/crash_reporter.dart';
 import 'core/storage/local_storage.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
+      retry: retryTransientFailures,
       observers: [
         AppProviderObserver(
           enabled: config.enableLogging,

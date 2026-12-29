@@ -78,6 +78,10 @@ class AppConfig {
   final bool enableLogging;
 
   bool get isProduction => environment == AppEnvironment.prod;
+
+  /// Whether the backend saves writes. DummyJSON only simulates them, so data
+  /// changed by the user must be kept locally when running against it.
+  bool get backendPersistsWrites => Uri.parse(baseUrl).host != 'dummyjson.com';
 }
 
 final appConfigProvider = Provider<AppConfig>((ref) {

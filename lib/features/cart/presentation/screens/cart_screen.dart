@@ -53,9 +53,7 @@ class CartScreen extends ConsumerWidget {
     if (confirmed != true || !context.mounted) return;
 
     try {
-      final receipt = await ref
-          .read(cartNotifierProvider.notifier)
-          .checkout();
+      final receipt = await ref.read(cartNotifierProvider.notifier).checkout();
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -75,6 +73,10 @@ class CartScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cartState = ref.watch(cartNotifierProvider);
     final theme = Theme.of(context);
+    Future<void> refresh() => _runCartAction(
+      context,
+      () => ref.read(cartNotifierProvider.notifier).refresh(),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -95,32 +97,47 @@ class CartScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(cartNotifierProvider),
         data: (cart) {
           if (cart.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(AppAssets.emptyCart, width: 96, height: 96),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      'Your cart is empty',
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Add products from the shop to see them here.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+            return RefreshIndicator(
+              onRefresh: refresh,
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.xl),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Image.asset(
+                              AppAssets.emptyCart,
+                              width: 96,
+                              height: 96,
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Text(
+                              'Your cart is empty',
+                              style: theme.textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              'Add products from the shop to see them here.',
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            FilledButton(
+                              onPressed: () => context.go(AppRoutes.products),
+                              child: const Text('Browse Products'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-                    FilledButton(
-                      onPressed: () => context.go(AppRoutes.products),
-                      child: const Text('Browse Products'),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           }
@@ -133,35 +150,34 @@ class CartScreen extends ConsumerWidget {
           return Column(
             children: [
               Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  itemCount: cart.items.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-                  itemBuilder: (context, index) {
-                    final item = cart.items[index];
-                    final notifier = ref.read(cartNotifierProvider.notifier);
-                    return CartItemTile(
-                      item: item,
-                      onIncrement: () => _runCartAction(
-                        context,
-                        () => notifier.updateQuantity(
-                          item.productId,
-                          item.quantity + 1,
+                child: RefreshIndicator(
+                  onRefresh: refresh,
+                  child: ListView.separated(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    itemCount: cart.items.length,
+                    separatorBuilder: (_, _) =>
+                        const SizedBox(height: AppSpacing.sm),
+                    itemBuilder: (context, index) {
+                      final item = cart.items[index];
+                      final notifier = ref.read(cartNotifierProvider.notifier);
+                      return CartItemTile(
+                        item: item,
+                        onIncrement: () => _runCartAction(
+                          context,
+                          () => notifier.changeQuantity(item.productId, 1),
                         ),
-                      ),
-                      onDecrement: () => _runCartAction(
-                        context,
-                        () => notifier.updateQuantity(
-                          item.productId,
-                          item.quantity - 1,
+                        onDecrement: () => _runCartAction(
+                          context,
+                          () => notifier.changeQuantity(item.productId, -1),
                         ),
-                      ),
-                      onRemove: () => _runCartAction(
-                        context,
-                        () => notifier.removeItem(item.productId),
-                      ),
-                    );
-                  },
+                        onRemove: () => _runCartAction(
+                          context,
+                          () => notifier.removeItem(item.productId),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
               SafeArea(

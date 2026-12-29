@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/local_storage.dart';
 import '../../../auth/presentation/notifiers/auth_notifier.dart';
@@ -18,6 +19,9 @@ final cartRepositoryProvider = Provider<CartRepository>((ref) {
   return CartRepositoryImpl(
     remoteDataSource: ref.watch(cartRemoteDataSourceProvider),
     localStorage: ref.watch(localStorageProvider),
+    backendPersistsWrites: ref.watch(
+      appConfigProvider.select((config) => config.backendPersistsWrites),
+    ),
   );
 });
 
@@ -26,6 +30,8 @@ final checkoutCartUseCaseProvider = Provider<CheckoutCartUseCase>((ref) {
 });
 
 class CartNotifier extends AsyncNotifier<Cart> {
+  Future<void> _pending = Future.value();
+
   @override
   Future<Cart> build() async {
     final userId = ref.watch(
@@ -34,7 +40,14 @@ class CartNotifier extends AsyncNotifier<Cart> {
     if (userId == null) {
       return Cart.empty(0);
     }
-    return ref.watch(cartRepositoryProvider).getUserCart(userId);
+    final repository = ref.watch(cartRepositoryProvider);
+    // Queued so a slow initial load cannot overwrite a change made meanwhile.
+    return _enqueue(() => repository.getUserCart(userId));
+  }
+
+  /// Reloads the cart, picking up changes made on other devices.
+  Future<void> refresh() {
+    return _mutateCart((repo, userId) => repo.getUserCart(userId));
   }
 
   int _requireUserId() {
@@ -45,13 +58,31 @@ class CartNotifier extends AsyncNotifier<Cart> {
     return userId;
   }
 
+  /// Runs cart changes one at a time, in call order.
+  ///
+  /// Each change reads the cart, edits it, and saves it back, so overlapping
+  /// changes would overwrite each other. A failed change does not block the
+  /// ones queued after it.
+  Future<T> _enqueue<T>(Future<T> Function() action) {
+    final result = _pending.then((_) => action());
+    _pending = result.then<void>((_) {}, onError: (_, _) {});
+    return result;
+  }
+
+  bool _isCurrentUser(int userId) =>
+      ref.mounted && ref.read(authNotifierProvider).value?.id == userId;
+
   Future<void> _mutateCart(
     Future<Cart> Function(CartRepository repo, int userId) action,
   ) async {
     final userId = _requireUserId();
-    final updated = await action(ref.read(cartRepositoryProvider), userId);
-    if (!ref.mounted) return;
-    state = AsyncData(updated);
+    await _enqueue(() async {
+      // The user may have signed out while this change was queued or running.
+      if (!_isCurrentUser(userId)) return;
+      final updated = await action(ref.read(cartRepositoryProvider), userId);
+      if (!_isCurrentUser(userId)) return;
+      state = AsyncData(updated);
+    });
   }
 
   Future<void> addItem(Product product, {int quantity = 1}) {
@@ -61,14 +92,24 @@ class CartNotifier extends AsyncNotifier<Cart> {
     );
   }
 
-  Future<void> updateQuantity(int productId, int quantity) {
-    return _mutateCart(
-      (repo, userId) => repo.updateQuantity(
-        userId: userId,
-        productId: productId,
-        quantity: quantity,
-      ),
-    );
+  /// Adds [delta] (which may be negative) to the item's latest quantity.
+  ///
+  /// Takes a delta rather than a target so rapid taps add up even when the UI
+  /// has not rebuilt yet. Reaching zero removes the item.
+  Future<void> changeQuantity(int productId, int delta) {
+    return _mutateCart((repo, userId) async {
+      final cart = state.value ?? await repo.getUserCart(userId);
+      for (final item in cart.items) {
+        if (item.productId == productId) {
+          return repo.updateQuantity(
+            userId: userId,
+            productId: productId,
+            quantity: item.quantity + delta,
+          );
+        }
+      }
+      return cart;
+    });
   }
 
   Future<void> removeItem(int productId) {
@@ -81,15 +122,17 @@ class CartNotifier extends AsyncNotifier<Cart> {
     return _mutateCart((repo, userId) => repo.clearCart(userId: userId));
   }
 
-  Future<OrderReceipt> checkout() async {
-    final current = state.value ?? Cart.empty(_requireUserId());
-    final receipt = await ref
-        .read(checkoutCartUseCaseProvider)
-        .execute(current);
-    if (ref.mounted) {
-      state = AsyncData(Cart.empty(current.userId));
-    }
-    return receipt;
+  Future<OrderReceipt> checkout() {
+    return _enqueue(() async {
+      final current = state.value ?? Cart.empty(_requireUserId());
+      final receipt = await ref
+          .read(checkoutCartUseCaseProvider)
+          .execute(current);
+      if (_isCurrentUser(current.userId)) {
+        state = AsyncData(Cart.empty(current.userId));
+      }
+      return receipt;
+    });
   }
 }
 

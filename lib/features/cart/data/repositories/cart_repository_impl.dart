@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../../core/error/app_failure.dart';
 import '../../../../core/network/dio_error_mapper.dart';
 import '../../../../core/storage/local_storage.dart';
 import '../../../products/domain/entities/product.dart';
@@ -15,15 +16,39 @@ class CartRepositoryImpl implements CartRepository {
   const CartRepositoryImpl({
     required this._remoteDataSource,
     required this._localStorage,
+    required this._backendPersistsWrites,
   });
 
   final CartRemoteDataSource _remoteDataSource;
   final LocalStorage _localStorage;
 
+  /// When false (DummyJSON), the cached cart is the only copy that holds the
+  /// user's changes, so it takes priority over the server's.
+  final bool _backendPersistsWrites;
+
+  /// DummyJSON only accepts updates to its 50 built-in carts.
+  static const _dummyJsonMaxCartId = 50;
+
   @override
   Future<Cart> getUserCart(int userId) async {
-    final cached = _readCachedCart(userId);
-    if (cached != null) return cached;
+    try {
+      return await _loadCart(userId);
+    } on AppFailure catch (failure) {
+      final cached = failure.isTransient ? _readCachedCart(userId) : null;
+      if (cached == null) rethrow;
+      return cached;
+    }
+  }
+
+  /// Loads the cart that changes must be applied to.
+  ///
+  /// Unlike [getUserCart] this never falls back to a stale copy, because saving
+  /// replaces the whole cart and would undo changes made on another device.
+  Future<Cart> _loadCart(int userId) async {
+    if (!_backendPersistsWrites) {
+      final cached = _readCachedCart(userId);
+      if (cached != null) return cached;
+    }
 
     try {
       final remoteCart = await _remoteDataSource.getUserCart(userId);
@@ -41,7 +66,7 @@ class CartRepositoryImpl implements CartRepository {
     required Product product,
     int quantity = 1,
   }) async {
-    final current = await getUserCart(userId);
+    final current = await _loadCart(userId);
     final items = [...current.items];
     final existingIndex = items.indexWhere(
       (existing) => existing.productId == product.id,
@@ -82,7 +107,7 @@ class CartRepositoryImpl implements CartRepository {
       return removeItem(userId: userId, productId: productId);
     }
 
-    final current = await getUserCart(userId);
+    final current = await _loadCart(userId);
     final items = [
       for (final item in current.items)
         if (item.productId == productId) item.withQuantity(quantity) else item,
@@ -93,7 +118,7 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<Cart> removeItem({required int userId, required int productId}) async {
-    final current = await getUserCart(userId);
+    final current = await _loadCart(userId);
     final items = current.items
         .where((item) => item.productId != productId)
         .toList(growable: false);
@@ -106,10 +131,10 @@ class CartRepositoryImpl implements CartRepository {
 
   @override
   Future<Cart> clearCart({required int userId}) async {
-    final current = await getUserCart(userId);
+    final current = await _loadCart(userId);
     final cartId = current.id;
 
-    if (cartId != null && cartId <= 50) {
+    if (cartId != null && _existsOnServer(cartId)) {
       try {
         await _remoteDataSource.deleteCart(cartId);
       } on DioException catch (error) {
@@ -136,7 +161,7 @@ class CartRepositoryImpl implements CartRepository {
     int? syncedId = currentId;
 
     try {
-      if (currentId != null && currentId <= 50) {
+      if (currentId != null && _existsOnServer(currentId)) {
         final dto = await _remoteDataSource.updateCart(
           cartId: currentId,
           products: payload,
@@ -169,6 +194,9 @@ class CartRepositoryImpl implements CartRepository {
     await _saveCartCache(updated);
     return updated;
   }
+
+  bool _existsOnServer(int cartId) =>
+      _backendPersistsWrites || cartId <= _dummyJsonMaxCartId;
 
   Cart? _readCachedCart(int userId) {
     final raw = _localStorage.getCartJson(userId);
